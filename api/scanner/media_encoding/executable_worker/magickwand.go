@@ -2,10 +2,22 @@ package executable_worker
 
 import (
 	"fmt"
+	"path/filepath"
+	"strings"
 
 	"github.com/photoview/photoview/api/log"
 	"gopkg.in/gographics/imagick.v3/imagick"
 )
+
+// thumbnailFormat returns the encoder format for the given output path.
+// WebP encodes photographic thumbnails noticeably smaller than JPEG at
+// comparable visual quality; JPEG remains the fallback for other extensions.
+func thumbnailFormat(outputPath string) string {
+	if strings.EqualFold(filepath.Ext(outputPath), ".webp") {
+		return "WEBP"
+	}
+	return "JPEG"
+}
 
 type MagickWand struct {
 	initialized bool
@@ -65,12 +77,13 @@ func (cli *MagickWand) GenerateThumbnail(inputPath string, outputPath string, wi
 		return fmt.Errorf("ImagickWand generate thumbnail for %q error: %w", inputPath, err)
 	}
 
-	if err := wand.SetFormat("JPEG"); err != nil {
-		return fmt.Errorf("ImagickWand set JPEG format for %q error: %w", inputPath, err)
+	format := thumbnailFormat(outputPath)
+	if err := wand.SetFormat(format); err != nil {
+		return fmt.Errorf("ImagickWand set %s format for %q error: %w", format, inputPath, err)
 	}
 
 	if err := wand.SetImageCompressionQuality(70); err != nil {
-		return fmt.Errorf("ImagickWand set JPEG quality %d for %q error: %w", 70, inputPath, err)
+		return fmt.Errorf("ImagickWand set %s quality %d for %q error: %w", format, 70, inputPath, err)
 	}
 
 	if err := wand.WriteImage(outputPath); err != nil {

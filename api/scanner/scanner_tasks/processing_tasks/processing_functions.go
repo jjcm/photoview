@@ -3,6 +3,7 @@ package processing_tasks
 import (
 	"os"
 	"path"
+	"strings"
 
 	"github.com/photoview/photoview/api/graphql/models"
 	"github.com/photoview/photoview/api/scanner/media_encoding"
@@ -68,6 +69,11 @@ func generateSaveThumbnailJPEG(tx *gorm.DB, media *models.Media, thumbnailName s
 		return nil, errors.Wrap(err, "reading file stats of thumbnail photo")
 	}
 
+	contentType := "image/jpeg"
+	if strings.EqualFold(path.Ext(thumbnailName), ".webp") {
+		contentType = "image/webp"
+	}
+
 	if mediaURL == nil {
 
 		mediaURL = &models.MediaURL{
@@ -76,7 +82,7 @@ func generateSaveThumbnailJPEG(tx *gorm.DB, media *models.Media, thumbnailName s
 			Width:       thumbSize.Width,
 			Height:      thumbSize.Height,
 			Purpose:     models.PhotoThumbnail,
-			ContentType: "image/jpeg",
+			ContentType: contentType,
 			FileSize:    fileStats.Size(),
 		}
 

@@ -21,6 +21,11 @@ type Dimension struct {
 	Height int
 }
 
+// thumbnailMaxSide is the bounding box for generated thumbnails. The UI
+// renders thumbnails in ~200 CSS pixel tall gallery rows, so 512px covers
+// high-DPI screens while costing a fraction of the bytes of larger sizes.
+const thumbnailMaxSide = 512
+
 // ThumbnailScale generates a new dimension for thumbnails.
 func (d *Dimension) ThumbnailScale() Dimension {
 	if d.Height == 0 || d.Width == 0 {
@@ -32,11 +37,11 @@ func (d *Dimension) ThumbnailScale() Dimension {
 	var width, height int
 
 	if aspect > 1 {
-		width = 1024
-		height = int(1024 / aspect)
+		width = thumbnailMaxSide
+		height = int(thumbnailMaxSide / aspect)
 	} else {
-		width = int(1024 * aspect)
-		height = 1024
+		width = int(thumbnailMaxSide * aspect)
+		height = thumbnailMaxSide
 	}
 
 	if width > d.Width {
@@ -64,7 +69,8 @@ func GetPhotoDimensions(imagePath string) (Dimension, error) {
 }
 
 // EncodeThumbnail encodes a thumbnail of `inputPath`, and store it as `outputPath`.
-// It returns the dimension of the thumbnail. The thumbnail will be not bigger than 1024x1024.
+// It returns the dimension of the thumbnail. The thumbnail will be not bigger
+// than thumbnailMaxSide in either dimension.
 func EncodeThumbnail(db *gorm.DB, inputPath string, outputPath string) (Dimension, error) {
 	w, h, err := executable_worker.Magick.IdentifyDimension(inputPath)
 	if err != nil {

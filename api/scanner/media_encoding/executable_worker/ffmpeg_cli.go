@@ -108,7 +108,7 @@ func (cli *FfmpegCli) EncodeVideoThumbnail(inputPath string, outputPath string, 
 		inputPath,
 		"-vframes", "1", // output one frame
 		"-an", // disable audio
-		"-vf", "scale='min(1024,iw)':'min(1024,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2",
+		"-vf", "scale='min(512,iw)':'min(512,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2",
 		outputPath,
 	}
 
